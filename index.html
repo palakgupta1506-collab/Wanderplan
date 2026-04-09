@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WanderPlan — AI Travel Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a26;--bg4:#22223a;
+--accent:#6c63ff;--accent2:#ff6b9d;--accent3:#00d4aa;--accent4:#ffd166;
+--text:#f0f0ff;--text2:#a0a0c0;--text3:#606080;
+--card:#16162a;--card2:#1e1e35;--border:rgba(108,99,255,0.2);
+--border2:rgba(255,255,255,0.08);--radius:16px;--radius2:12px;
+--shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border2);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav-logo{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer}
+.nav-links{display:flex;gap:0.25rem}
+.nav-link{padding:0.5rem 1rem;border-radius:8px;cursor:pointer;font-size:0.875rem;color:var(--text2);transition:all 0.2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--bg3)}
+.nav-btn{padding:0.5rem 1.25rem;border-radius:8px;cursor:pointer;font-size:0.875rem;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;border:none;font-family:'Syne',sans-serif;font-weight:600;transition:all 0.2s}
+.nav-btn:hover{opacity:0.9;transform:translateY(-1px)}
+
+/* PAGES */
+.page{display:none;padding-top:64px;min-height:100vh}
+.page.active{display:block}
+
+/* ===== HOME PAGE ===== */
+.hero{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(108,99,255,0.15) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(255,107,157,0.1) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.375rem 1rem;border-radius:100px;background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.4);font-size:0.8rem;color:var(--accent);margin-bottom:2rem;font-weight:500}
+.hero-badge span{width:6px;height:6px;border-radius:50%;background:var(--accent3);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero h1{font-size:clamp(3rem,8vw,6rem);font-weight:800;line-height:1.05;margin-bottom:1.5rem;letter-spacing:-0.02em}
+.hero h1 .grad{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--accent4) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.2rem;color:var(--text2);max-width:560px;line-height:1.7;margin-bottom:3rem}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.btn-primary{padding:0.875rem 2rem;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.2s;display:flex;align-items:center;gap:0.5rem}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(108,99,255,0.4)}
+.btn-secondary{padding:0.875rem 2rem;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:1rem;font-weight:600;cursor:pointer;font-family:'Syne',sans-serif;transition:all 0.2s}
+.btn-secondary:hover{background:var(--bg3);border-color:var(--accent)}
+.hero-stats{display:flex;gap:3rem;margin-top:5rem;flex-wrap:wrap;justify-content:center}
+.stat{text-align:center}.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent)}.stat-label{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+.features-section{padding:6rem 2rem;max-width:1200px;margin:0 auto}
+.section-tag{font-size:0.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.12em;font-weight:600;margin-bottom:1rem}
+.section-title{font-size:clamp(2rem,5vw,3rem);font-weight:800;margin-bottom:1.5rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem}
+.feature-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;transition:all 0.3s;cursor:default;position:relative;overflow:hidden}
+.feature-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(108,99,255,0.05),transparent);opacity:0;transition:opacity 0.3s}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:var(--shadow)}
+.feature-card:hover::before{opacity:1}
+.feature-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.25rem}
+.feature-card h3{font-size:1.1rem;margin-bottom:0.75rem}
+.feature-card p{font-size:0.9rem;color:var(--text2);line-height:1.6}
+.destinations-section{padding:4rem 2rem;background:var(--bg2)}
+.dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.25rem;max-width:1200px;margin:2.5rem auto 0}
+.dest-card{border-radius:var(--radius);overflow:hidden;cursor:pointer;position:relative;aspect-ratio:3/4;transition:transform 0.3s}
+.dest-card:hover{transform:scale(1.02)}
+.dest-img{width:100%;height:100%;object-fit:cover;display:flex;align-items:flex-end;justify-content:flex-start}
+.dest-bg{width:100%;height:100%;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:1.25rem}
+.dest-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.8) 0%,transparent 60%)}
+.dest-name{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;position:relative;z-index:1}
+.dest-country{font-size:0.8rem;color:rgba(255,255,255,0.7);position:relative;z-index:1;margin-top:0.25rem}
+
+/* ===== DASHBOARD ===== */
+#page-dashboard{padding:64px 0 0}
+.dash-header{padding:2.5rem 2rem 2rem;background:var(--bg);border-bottom:1px solid var(--border2)}
+.dash-header h2{font-size:2rem;font-weight:800;margin-bottom:0.5rem}
+.dash-header p{color:var(--text2);font-size:0.95rem}
+.dash-toolbar{display:flex;align-items:center;gap:1rem;margin-top:1.5rem;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:0.5rem;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:0.5rem 1rem;flex:1;min-width:200px}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;width:100%}
+.search-box input::placeholder{color:var(--text3)}
+.filter-tabs{display:flex;gap:0.5rem}
+.filter-tab{padding:0.4rem 1rem;border-radius:8px;border:1px solid var(--border2);background:none;color:var(--text2);font-size:0.85rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.filter-tab.active,.filter-tab:hover{background:var(--accent);color:white;border-color:var(--accent)}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;padding:1.5rem 2rem;background:var(--bg2);border-bottom:1px solid var(--border2)}
+.dash-stat{text-align:center;padding:1rem;background:var(--card);border-radius:var(--radius2);border:1px solid var(--border2)}
+.dash-stat-num{font-family:'Syne',sans-serif;font-size:1.75rem;font-weight:800;color:var(--accent)}
+.dash-stat-label{font-size:0.8rem;color:var(--text3);margin-top:0.25rem}
+.trips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;padding:2rem}
+.trip-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all 0.3s}
+.trip-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.trip-card-cover{height:180px;position:relative;display:flex;align-items:flex-end;padding:1.25rem;background-size:cover;background-position:center}
+.trip-card-cover::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.75),transparent)}
+.trip-card-cover-content{position:relative;z-index:1;width:100%}
+.trip-status{display:inline-block;padding:0.2rem 0.6rem;border-radius:6px;font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.5rem}
+.status-planning{background:rgba(255,209,102,0.2);color:var(--accent4);border:1px solid rgba(255,209,102,0.3)}
+.status-upcoming{background:rgba(0,212,170,0.2);color:var(--accent3);border:1px solid rgba(0,212,170,0.3)}
+.status-past{background:rgba(160,160,192,0.2);color:var(--text2);border:1px solid rgba(160,160,192,0.2)}
+.trip-card h3{font-size:1.2rem;font-weight:700}
+.trip-card-body{padding:1.25rem}
+.trip-meta{display:flex;gap:1rem;margin-bottom:1rem}
+.trip-meta-item{display:flex;align-items:center;gap:0.35rem;font-size:0.82rem;color:var(--text2)}
+.trip-meta-item svg{opacity:0.6}
+.budget-bar{margin-top:0.75rem}
+.budget-bar-label{display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text3);margin-bottom:0.4rem}
+.budget-bar-track{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.budget-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent3),var(--accent))}
+.budget-bar-fill.over{background:linear-gradient(90deg,var(--accent4),var(--accent2))}
+.trip-card-actions{display:flex;gap:0.5rem;margin-top:1rem}
+.btn-sm{padding:0.4rem 0.875rem;border-radius:8px;font-size:0.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;border:1px solid var(--border2);background:var(--bg3);color:var(--text2)}
+.btn-sm:hover{background:var(--accent);color:white;border-color:var(--accent)}
+.btn-sm.danger:hover{background:#e53935;border-color:#e53935;color:white}
+.empty-state{text-align:center;padding:5rem 2rem;color:var(--text3)}
+.empty-state-icon{font-size:4rem;margin-bottom:1.5rem}
+.empty-state h3{font-family:'Syne',sans-serif;font-size:1.5rem;color:var(--text2);margin-bottom:0.75rem}
+.empty-state p{font-size:0.95rem;max-width:360px;margin:0 auto 2rem}
+
+/* ===== TRIP DETAIL ===== */
+#page-trip{padding:64px 0 0}
+.trip-hero{position:relative;height:320px;display:flex;align-items:flex-end;padding:2rem}
+.trip-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.trip-hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.3) 100%)}
+.trip-hero-content{position:relative;z-index:1;max-width:1200px;width:100%;margin:0 auto}
+.trip-hero-content h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;margin-bottom:0.5rem}
+.trip-hero-meta{display:flex;gap:1.5rem;flex-wrap:wrap;color:rgba(255,255,255,0.8);font-size:0.9rem}
+.back-btn{position:absolute;top:1.5rem;left:2rem;z-index:10;padding:0.5rem 1rem;background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.2);color:white;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.875rem;transition:all 0.2s;display:flex;align-items:center;gap:0.4rem;backdrop-filter:blur(10px)}
+.back-btn:hover{background:rgba(108,99,255,0.5);border-color:var(--accent)}
+.trip-body{max-width:1200px;margin:0 auto;padding:2rem}
+.trip-tabs{display:flex;gap:0.5rem;border-bottom:1px solid var(--border2);margin-bottom:2rem}
+.trip-tab{padding:0.75rem 1.5rem;border:none;background:none;color:var(--text2);font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s}
+.trip-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.trip-tab:hover:not(.active){color:var(--text)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+@media(max-width:768px){.overview-grid{grid-template-columns:1fr}}
+
+/* ITINERARY */
+.day-block{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden}
+.day-header{padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background 0.2s}
+.day-header:hover{background:var(--card2)}
+.day-label{display:flex;align-items:center;gap:1rem}
+.day-badge{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem}
+.day-info h4{font-size:0.95rem;font-weight:600}
+.day-info p{font-size:0.8rem;color:var(--text3);margin-top:0.2rem}
+.day-toggle{font-size:1.2rem;color:var(--text3);transition:transform 0.2s}
+.day-toggle.open{transform:rotate(180deg)}
+.day-activities{padding:0 1.5rem 1.5rem;display:none}
+.day-activities.open{display:block}
+.activity-list{display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem}
+.activity-item{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius2);padding:1rem 1.25rem;display:flex;align-items:center;gap:1rem;transition:all 0.2s;cursor:grab}
+.activity-item:hover{border-color:var(--accent);background:var(--card2)}
+.activity-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.activity-details{flex:1}
+.activity-details h4{font-size:0.9rem;font-weight:500;margin-bottom:0.25rem}
+.activity-meta{display:flex;gap:0.75rem;font-size:0.78rem;color:var(--text3)}
+.activity-cost{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent3);font-size:0.95rem;flex-shrink:0}
+.add-activity-btn{width:100%;margin-top:0.75rem;padding:0.75rem;border:1px dashed var(--border);background:none;color:var(--text3);border-radius:var(--radius2);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.875rem;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:0.5rem}
+.add-activity-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,0.05)}
+
+/* WEATHER */
+.weather-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem;height:fit-content}
+.weather-card h3{font-size:1rem;margin-bottom:1.25rem;display:flex;align-items:center;gap:0.5rem}
+.weather-days{display:flex;flex-direction:column;gap:0.75rem}
+.weather-day{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;background:var(--bg3);border-radius:var(--radius2);border:1px solid var(--border2)}
+.weather-day-info{display:flex;align-items:center;gap:0.75rem}
+.weather-icon{font-size:1.5rem}
+.weather-day-name{font-size:0.875rem;font-weight:500}
+.weather-desc{font-size:0.75rem;color:var(--text3)}
+.weather-temps{text-align:right}
+.weather-high{font-weight:600;font-size:0.95rem}
+.weather-low{font-size:0.78rem;color:var(--text3)}
+
+/* BUDGET */
+.budget-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem}
+.budget-summary{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}
+.budget-item{padding:1rem;background:var(--bg3);border-radius:var(--radius2);text-align:center}
+.budget-amount{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:0.25rem}
+.budget-label{font-size:0.75rem;color:var(--text3)}
+.category-list{display:flex;flex-direction:column;gap:0.75rem}
+.cat-item{display:flex;align-items:center;gap:0.75rem}
+.cat-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.cat-info{flex:1}
+.cat-bar-track{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:0.3rem}
+.cat-bar-fill{height:100%;border-radius:2px;background:var(--accent)}
+.cat-name{font-size:0.82rem;font-weight:500}
+.cat-amount{font-size:0.78rem;color:var(--text3)}
+.cat-total{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:var(--accent3)}
+
+/* MAP PAGE */
+#page-map{padding:64px 0 0}
+.map-layout{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 64px)}
+.map-sidebar{background:var(--bg2);border-right:1px solid var(--border2);overflow-y:auto;display:flex;flex-direction:column}
+.map-sidebar-header{padding:1.5rem;border-bottom:1px solid var(--border2);flex-shrink:0}
+.map-sidebar-header h2{font-size:1.25rem;font-weight:700;margin-bottom:0.5rem}
+.place-list{padding:1rem;display:flex;flex-direction:column;gap:0.75rem}
+.place-item{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius2);padding:1rem;cursor:pointer;transition:all 0.2s}
+.place-item:hover,.place-item.active{border-color:var(--accent);background:var(--card2)}
+.place-item-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem}
+.place-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.place-item h4{font-size:0.9rem;font-weight:500}
+.place-item p{font-size:0.78rem;color:var(--text3)}
+.place-rating{display:flex;align-items:center;gap:0.3rem;font-size:0.78rem;margin-top:0.4rem}
+.place-rating span{color:var(--accent4)}
+.add-to-trip-btn{width:100%;margin-top:0.75rem;padding:0.5rem;background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.3);color:var(--accent);border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;transition:all 0.2s}
+.add-to-trip-btn:hover{background:var(--accent);color:white}
+.map-container{position:relative;background:var(--bg3);overflow:hidden}
+.map-canvas{width:100%;height:100%;position:relative}
+.map-bg{width:100%;height:100%;object-fit:cover;opacity:0.15;pointer-events:none;display:none}
+.map-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
+.map-pins{position:absolute;inset:0;pointer-events:none}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;cursor:pointer;pointer-events:all;transition:transform 0.2s}
+.map-pin:hover{transform:scale(1.1)}
+.pin-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;box-shadow:0 4px 12px rgba(0,0,0,0.4);border:2px solid rgba(255,255,255,0.3)}
+.pin-label{margin-top:4px;font-size:0.7rem;font-weight:600;background:var(--card);padding:2px 6px;border-radius:4px;border:1px solid var(--border2);white-space:nowrap}
+.map-controls{position:absolute;top:1rem;right:1rem;display:flex;flex-direction:column;gap:0.5rem}
+.map-ctrl-btn{width:36px;height:36px;border-radius:8px;background:var(--card);border:1px solid var(--border2);color:var(--text);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.map-ctrl-btn:hover{background:var(--accent);border-color:var(--accent)}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;visibility:hidden;transition:all 0.3s;backdrop-filter:blur(4px)}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;transform:scale(0.95) translateY(20px);transition:transform 0.3s}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal h2{font-size:1.5rem;font-weight:800;margin-bottom:0.5rem}
+.modal-desc{color:var(--text2);font-size:0.9rem;margin-bottom:1.75rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:0.4rem}
+.form-group.full{grid-column:1/-1}
+label{font-size:0.8rem;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:0.6rem 0.875rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;width:100%;transition:border-color 0.2s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--bg2)}
+.modal-actions{display:flex;gap:0.75rem;margin-top:1.5rem;justify-content:flex-end}
+.modal-actions .btn-secondary{padding:0.625rem 1.25rem;font-size:0.9rem}
+.modal-actions .btn-primary{padding:0.625rem 1.5rem;font-size:0.9rem}
+
+/* AI GENERATOR */
+.ai-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.ai-section::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3))}
+.ai-section h3{font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.5rem}
+.ai-section p{font-size:0.85rem;color:var(--text2);margin-bottom:1rem}
+.ai-generating{display:flex;align-items:center;gap:0.75rem;color:var(--text2);font-size:0.875rem}
+.ai-dots{display:flex;gap:4px}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:ai-bounce 1.4s ease-in-out infinite}
+.ai-dot:nth-child(2){animation-delay:0.2s}
+.ai-dot:nth-child(3){animation-delay:0.4s}
+@keyframes ai-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* EXPENSE FORM */
+.expense-form{background:var(--bg3);border-radius:var(--radius2);padding:1rem;margin-top:1rem}
+.expense-form h4{font-size:0.85rem;margin-bottom:0.75rem;color:var(--text2)}
+.expense-row{display:flex;gap:0.5rem;flex-wrap:wrap}
+.expense-row input,.expense-row select{flex:1;min-width:100px}
+.expense-list{margin-top:1rem;display:flex;flex-direction:column;gap:0.5rem;max-height:200px;overflow-y:auto}
+.expense-item{display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.75rem;background:var(--card);border-radius:8px;font-size:0.82rem}
+.expense-name{color:var(--text)}
+.expense-amount{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent3)}
+.expense-del{color:var(--text3);cursor:pointer;padding:2px 6px;border-radius:4px;transition:all 0.2s;background:none;border:none;font-size:0.9rem}
+.expense-del:hover{color:#e53935;background:rgba(229,57,53,0.1)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--card2);border:1px solid var(--accent);border-radius:12px;padding:1rem 1.5rem;z-index:300;transform:translateY(100px);opacity:0;transition:all 0.4s;display:flex;align-items:center;gap:0.75rem;max-width:360px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:1.25rem}
+.toast-text{font-size:0.875rem}
+
+/* RECOMMEND SECTION */
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-top:1rem}
+.rec-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius2);padding:1.25rem;transition:all 0.2s}
+.rec-card:hover{border-color:var(--accent)}
+.rec-header{display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem}
+.rec-icon{font-size:1.5rem}
+.rec-card h4{font-size:0.9rem;font-weight:600}
+.rec-card p{font-size:0.8rem;color:var(--text2);line-height:1.5}
+.rec-rating{display:flex;align-items:center;gap:0.3rem;margin-top:0.5rem;font-size:0.78rem;color:var(--accent4)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .map-layout{grid-template-columns:1fr;grid-template-rows:50vh 50vh}
+  .map-sidebar{max-height:50vh}
+  .overview-grid{grid-template-columns:1fr}
+}
+
+/* ANIMATIONS */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.fade-in-up{animation:fadeInUp 0.5s ease forwards}
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">✈ WanderPlan</div>
+  <div class="nav-links">
+    <button class="nav-link active" onclick="showPage('home')">Home</button>
+    <button class="nav-link" onclick="showPage('dashboard')">My Trips</button>
+    <button class="nav-link" onclick="showPage('map')">Explore Map</button>
+  </div>
+  <button class="nav-btn" onclick="openModal('create-trip')">+ New Trip</button>
+</nav>
+
+<!-- ======= HOME PAGE ======= -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-badge"><span></span> AI-Powered Travel Planning</div>
+    <h1>Plan Trips That<br><span class="grad">Feel Like Magic</span></h1>
+    <p>Build stunning itineraries, track your budget, explore destinations on interactive maps — all with AI by your side.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal('create-trip')">🗺 Plan My Trip</button>
+      <button class="btn-secondary" onclick="showPage('dashboard')">View My Trips</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="stat-trips">0</div><div class="stat-label">Trips Planned</div></div>
+      <div class="stat"><div class="stat-num" id="stat-dest">12</div><div class="stat-label">Destinations</div></div>
+      <div class="stat"><div class="stat-num" id="stat-days">0</div><div class="stat-label">Days Planned</div></div>
+    </div>
+  </section>
+
+  <section class="features-section">
+    <div class="section-tag">Everything you need</div>
+    <h2 class="section-title">Your complete travel<br>planning suite</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Itinerary Generator</h3>
+        <p>Describe your dream trip and let our AI build a complete day-by-day itinerary in seconds, personalized to your style.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🗺️</div>
+        <h3>Interactive Map Explorer</h3>
+        <p>Discover attractions, restaurants, and hidden gems on an interactive map. Add places to your itinerary with one click.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⛅</div>
+        <h3>Smart Weather Insights</h3>
+        <p>Get weather forecasts for your destination on your exact travel dates so you're always prepared.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>Budget Tracker</h3>
+        <p>Track expenses by category, visualize spending, and never go over budget again. Full trip finance at a glance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Day-by-Day Planner</h3>
+        <p>Drag and drop activities into your perfect daily schedule. Add timing, costs, and location notes for every stop.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>PDF Export</h3>
+        <p>Download a beautiful, print-ready PDF of your complete itinerary to share with travel companions or keep offline.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="destinations-section">
+    <div style="max-width:1200px;margin:0 auto;padding:0 2rem">
+      <div class="section-tag">Get inspired</div>
+      <h2 class="section-title">Popular Destinations</h2>
+    </div>
+    <div class="dest-grid">
+      <div class="dest-card" onclick="quickPlan('Tokyo, Japan')" style="background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)">
+        <div class="dest-bg" style="background:linear-gradient(180deg,rgba(15,52,96,0.3),rgba(0,0,0,0.9))">
+          <div style="font-size:3rem;margin-bottom:0.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5))">🗼</div>
+          <div class="dest-name">Tokyo</div><div class="dest-country">Japan</div>
+        </div>
+      </div>
+      <div class="dest-card" onclick="quickPlan('Paris, France')" style="background:linear-gradient(135deg,#2d1b4e,#3d2b6e,#4a3580)">
+        <div class="dest-bg" style="background:linear-gradient(180deg,rgba(45,27,78,0.3),rgba(0,0,0,0.9))">
+          <div style="font-size:3rem;margin-bottom:0.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5))">🗼</div>
+          <div class="dest-name">Paris</div><div class="dest-country">France</div>
+        </div>
+      </div>
+      <div class="dest-card" onclick="quickPlan('Bali, Indonesia')" style="background:linear-gradient(135deg,#0d2b1d,#1a4d2e,#2d6a4f)">
+        <div class="dest-bg" style="background:linear-gradient(180deg,rgba(13,43,29,0.3),rgba(0,0,0,0.9))">
+          <div style="font-size:3rem;margin-bottom:0.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5))">🌴</div>
+          <div class="dest-name">Bali</div><div class="dest-country">Indonesia</div>
+        </div>
+      </div>
+      <div class="dest-card" onclick="quickPlan('New York, USA')" style="background:linear-gradient(135deg,#1a0a2e,#2d1b4e,#3d2b6e)">
+        <div class="dest-bg" style="background:linear-gradient(180deg,rgba(26,10,46,0.3),rgba(0,0,0,0.9))">
+          <div style="font-size:3rem;margin-bottom:0.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5))">🗽</div>
+          <div class="dest-name">New York</div><div class="dest-country">USA</div>
+        </div>
+      </div>
+      <div class="dest-card" onclick="quickPlan('Dubai, UAE')" style="background:linear-gradient(135deg,#2b1700,#4d2e0a,#6b4226)">
+        <div class="dest-bg" style="background:linear-gradient(180deg,rgba(43,23,0,0.3),rgba(0,0,0,0.9))">
+          <div style="font-size:3rem;margin-bottom:0.5rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.5))">🏙️</div>
+          <div class="dest-name">Dubai</div><div class="dest-country">UAE</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======= DASHBOARD ======= -->
+<div id="page-dashboard" class="page">
+  <div class="dash-header">
+    <h2>My Trips ✈️</h2>
+    <p>Plan, organize, and manage all your adventures</p>
+    <div class="dash-toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="trip-search" placeholder="Search trips..." oninput="filterTrips()">
+      </div>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-tab" onclick="setFilter('planning',this)">Planning</button>
+        <button class="filter-tab" onclick="setFilter('upcoming',this)">Upcoming</button>
+        <button class="filter-tab" onclick="setFilter('past',this)">Past</button>
+      </div>
+    </div>
+  </div>
+  <div class="dash-stats" id="dash-stats"></div>
+  <div class="trips-grid" id="trips-grid"></div>
+</div>
+
+<!-- ======= TRIP DETAIL ======= -->
+<div id="page-trip" class="page">
+  <button class="back-btn" onclick="showPage('dashboard')">← Back</button>
+  <div class="trip-hero">
+    <div class="trip-hero-bg" id="trip-hero-bg"></div>
+    <div class="trip-hero-content">
+      <h1 id="trip-hero-title">Trip Name</h1>
+      <div class="trip-hero-meta" id="trip-hero-meta"></div>
+    </div>
+  </div>
+  <div class="trip-body">
+    <div class="trip-tabs">
+      <button class="trip-tab active" onclick="showTab('overview',this)">Overview</button>
+      <button class="trip-tab" onclick="showTab('itinerary',this)">Itinerary</button>
+      <button class="trip-tab" onclick="showTab('budget',this)">Budget</button>
+      <button class="trip-tab" onclick="showTab('recommendations',this)">Recommendations</button>
+    </div>
+    <div id="tab-overview" class="tab-panel active">
+      <div class="overview-grid">
+        <div>
+          <div class="ai-section">
+            <h3>🤖 AI Assistant</h3>
+            <p>Generate a complete itinerary for your trip with one click</p>
+            <button class="btn-primary" onclick="generateItinerary()" id="gen-btn">✨ Generate My Itinerary</button>
+            <div class="ai-generating" id="ai-status" style="display:none;margin-top:1rem">
+              <div class="ai-dots"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>
+              <span id="ai-status-text">Building your perfect trip...</span>
+            </div>
+          </div>
+          <div class="weather-card">
+            <h3>⛅ Weather Forecast</h3>
+            <div class="weather-days" id="weather-forecast"></div>
+          </div>
+        </div>
+        <div>
+          <div class="budget-card" style="margin-bottom:1.5rem">
+            <h3 style="margin-bottom:1.25rem;font-size:1rem">💰 Budget Overview</h3>
+            <div class="budget-summary" id="budget-summary"></div>
+            <div style="margin-bottom:0.75rem;font-size:0.8rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em">By Category</div>
+            <div class="category-list" id="budget-cats"></div>
+          </div>
+          <div style="background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem">
+            <h3 style="font-size:1rem;margin-bottom:1rem">📋 Trip Info</h3>
+            <div id="trip-info-detail"></div>
+            <button class="btn-primary" onclick="exportPDF()" style="margin-top:1rem;font-size:0.875rem;padding:0.625rem 1.25rem">📄 Export PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-itinerary" class="tab-panel">
+      <div id="itinerary-container"></div>
+    </div>
+    <div id="tab-budget" class="tab-panel">
+      <div style="max-width:700px">
+        <div class="budget-card" style="margin-bottom:1.5rem">
+          <h3 style="font-size:1rem;margin-bottom:1.25rem">💸 Add Expense</h3>
+          <div class="expense-form">
+            <div class="expense-row">
+              <input type="text" id="exp-name" placeholder="Expense name">
+              <input type="number" id="exp-amount" placeholder="Amount (₹)">
+              <select id="exp-cat">
+                <option value="accommodation">🏨 Accommodation</option>
+                <option value="food">🍜 Food</option>
+                <option value="transport">🚌 Transport</option>
+                <option value="activities">🎭 Activities</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="other">📦 Other</option>
+              </select>
+              <button class="btn-primary" onclick="addExpense()" style="padding:0.5rem 1rem;font-size:0.875rem;white-space:nowrap">+ Add</button>
+            </div>
+          </div>
+        </div>
+        <div class="budget-card">
+          <h3 style="font-size:1rem;margin-bottom:1rem">📊 Expense Log</h3>
+          <div class="budget-summary" id="budget-summary2"></div>
+          <div class="category-list" style="margin-top:1.25rem" id="budget-cats2"></div>
+          <div style="margin-top:1.25rem">
+            <div style="font-size:0.8rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.75rem">All Expenses</div>
+            <div class="expense-list" id="expense-log"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-recommendations" class="tab-panel">
+      <div id="recommendations-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MAP PAGE ======= -->
+<div id="page-map" class="page">
+  <div class="map-layout">
+    <div class="map-sidebar">
+      <div class="map-sidebar-header">
+        <h2>🌍 Explore Places</h2>
+        <p style="font-size:0.85rem;color:var(--text3);margin-top:0.25rem">Discover and add to your trips</p>
+        <select id="map-trip-select" style="margin-top:0.75rem;font-size:0.85rem" onchange="loadMapPlaces()">
+          <option value="">— Select a Trip —</option>
+        </select>
+        <select id="map-category" style="margin-top:0.5rem;font-size:0.85rem" onchange="loadMapPlaces()">
+          <option value="all">All Categories</option>
+          <option value="attractions">🏛️ Attractions</option>
+          <option value="food">🍜 Restaurants</option>
+          <option value="hotels">🏨 Hotels</option>
+          <option value="nature">🌿 Nature</option>
+          <option value="shopping">🛍️ Shopping</option>
+        </select>
+      </div>
+      <div class="place-list" id="place-list"></div>
+    </div>
+    <div class="map-container">
+      <div class="map-canvas">
+        <div class="map-placeholder" id="map-placeholder">
+          <div style="font-size:5rem">🗺️</div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700">Interactive Map</h3>
+          <p style="color:var(--text3);text-align:center;max-width:320px">Select a trip to see destination pins and explore places nearby</p>
+        </div>
+        <div class="map-pins" id="map-pins"></div>
+        <!-- Simulated map grid -->
+        <div id="map-grid" style="position:absolute;inset:0;opacity:0.05;display:none">
+          <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M 60 0 L 0 0 0 60" fill="none" stroke="#6c63ff" stroke-width="0.5"/></pattern></defs>
+            <rect width="100%" height="100%" fill="url(#grid)"/>
+          </svg>
+        </div>
+        <div class="map-controls">
+          <button class="map-ctrl-btn" title="Zoom In" onclick="mapZoom(1)">+</button>
+          <button class="map-ctrl-btn" title="Zoom Out" onclick="mapZoom(-1)">−</button>
+          <button class="map-ctrl-btn" title="Center" onclick="centerMap()">⌖</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODALS ======= -->
+<div class="modal-overlay" id="modal-create-trip">
+  <div class="modal">
+    <h2>Plan a New Trip ✈️</h2>
+    <p class="modal-desc">Fill in the details and we'll help you build the perfect itinerary</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Trip Name</label><input type="text" id="trip-name" placeholder="e.g. Summer in Tokyo"></div>
+      <div class="form-group full"><label>Destination</label><input type="text" id="trip-dest" placeholder="e.g. Tokyo, Japan"></div>
+      <div class="form-group"><label>Start Date</label><input type="date" id="trip-start"></div>
+      <div class="form-group"><label>End Date</label><input type="date" id="trip-end"></div>
+      <div class="form-group"><label>Budget (₹)</label><input type="number" id="trip-budget" placeholder="50000"></div>
+      <div class="form-group"><label>Travelers</label><input type="number" id="trip-travelers" placeholder="2" min="1" max="20"></div>
+      <div class="form-group full"><label>Trip Style</label>
+        <select id="trip-style">
+          <option value="adventure">🧗 Adventure</option>
+          <option value="cultural">🏛️ Cultural</option>
+          <option value="relaxation">🏖️ Relaxation</option>
+          <option value="foodie">🍜 Foodie</option>
+          <option value="budget">💰 Budget</option>
+          <option value="luxury">✨ Luxury</option>
+        </select>
+      </div>
+      <div class="form-group full"><label>Notes (optional)</label><textarea id="trip-notes" rows="2" placeholder="Special requirements, interests..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('create-trip')">Cancel</button>
+      <button class="btn-primary" onclick="createTrip()">🚀 Create Trip</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-add-activity">
+  <div class="modal" style="max-width:420px">
+    <h2>Add Activity</h2>
+    <p class="modal-desc">Add a new activity to your itinerary</p>
+    <div class="form-grid">
+      <div class="form-group full"><label>Activity Name</label><input type="text" id="act-name" placeholder="e.g. Visit Senso-ji Temple"></div>
+      <div class="form-group"><label>Time</label><input type="time" id="act-time"></div>
+      <div class="form-group"><label>Duration</label><input type="text" id="act-duration" placeholder="e.g. 2 hours"></div>
+      <div class="form-group full"><label>Location</label><input type="text" id="act-location" placeholder="Address or landmark"></div>
+      <div class="form-group"><label>Cost (₹)</label><input type="number" id="act-cost" placeholder="0"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="act-category">
+          <option value="🏛️">🏛️ Attraction</option>
+          <option value="🍜">🍜 Food</option>
+          <option value="🚌">🚌 Transport</option>
+          <option value="🛍️">🛍️ Shopping</option>
+          <option value="🎭">🎭 Entertainment</option>
+          <option value="🌿">🌿 Nature</option>
+          <option value="🏨">🏨 Hotel</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('add-activity')">Cancel</button>
+      <button class="btn-primary" onclick="saveActivity()">+ Add Activity</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span class="toast-text" id="toast-text">Done!</span>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let trips = JSON.parse(localStorage.getItem('wanderplan_trips') || '[]');
+let currentTripId = null;
+let currentFilter = 'all';
+let currentActivityDay = null;
+
+const DEST_COLORS = {
+  'Tokyo': 'linear-gradient(135deg,#0f0c29,#302b63,#24243e)',
+  'Paris': 'linear-gradient(135deg,#2c0040,#4a0080,#6600cc)',
+  'Bali': 'linear-gradient(135deg,#004d00,#007a33,#00b34a)',
+  'New York': 'linear-gradient(135deg,#000428,#004e92,#0066cc)',
+  'Dubai': 'linear-gradient(135deg,#3d2900,#7a5200,#b87d00)',
+  'London': 'linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)',
+  'Rome': 'linear-gradient(135deg,#3d0000,#7a0000,#b82424)',
+  'Sydney': 'linear-gradient(135deg,#001a33,#003366,#0055b3)',
+};
+
+function getDestColor(dest) {
+  for (const [key, val] of Object.entries(DEST_COLORS)) {
+    if (dest.includes(key)) return val;
+  }
+  return 'linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)';
+}
+
+function saveTrips() { localStorage.setItem('wanderplan_trips', JSON.stringify(trips)); }
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const navMap = {home:0, dashboard:1, map:2};
+  const links = document.querySelectorAll('.nav-link');
+  if (navMap[page] !== undefined) links[navMap[page]].classList.add('active');
+  
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'map') initMap();
+  window.scrollTo(0, 0);
+  updateHomeStats();
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.trip-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'itinerary') renderItinerary();
+  if (tab === 'budget') renderBudgetTab();
+  if (tab === 'recommendations') renderRecommendations();
+}
+
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+  // Set default dates
+  if (id === 'create-trip') {
+    const today = new Date().toISOString().split('T')[0];
+    const next = new Date(Date.now() + 7*86400000).toISOString().split('T')[0];
+    document.getElementById('trip-start').value = today;
+    document.getElementById('trip-end').value = next;
+  }
+}
+function closeModal(id) { document.getElementById('modal-' + id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); }));
+
+// ============================================================
+// TRIPS CRUD
+// ============================================================
+function createTrip() {
+  const name = document.getElementById('trip-name').value.trim();
+  const dest = document.getElementById('trip-dest').value.trim();
+  const start = document.getElementById('trip-start').value;
+  const end = document.getElementById('trip-end').value;
+  const budget = parseFloat(document.getElementById('trip-budget').value) || 0;
+  const travelers = parseInt(document.getElementById('trip-travelers').value) || 1;
+  const style = document.getElementById('trip-style').value;
+  const notes = document.getElementById('trip-notes').value;
+  
+  if (!name || !dest || !start || !end) { showToast('⚠️','Please fill all required fields','warn'); return; }
+  if (new Date(end) <= new Date(start)) { showToast('⚠️','End date must be after start date','warn'); return; }
+  
+  const days = Math.round((new Date(end) - new Date(start)) / 86400000) + 1;
+  const trip = {
+    id: Date.now().toString(),
+    name, dest, start, end, budget, travelers, style, notes,
+    days,
+    spent: 0,
+    status: new Date(start) > new Date() ? 'upcoming' : new Date(end) < new Date() ? 'past' : 'planning',
+    itinerary: Array.from({length: days}, (_, i) => ({
+      day: i+1,
+      date: new Date(new Date(start).getTime() + i*86400000).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),
+      activities: [],
+      open: i === 0
+    })),
+    expenses: [],
+    created: new Date().toISOString()
+  };
+  
+  trips.unshift(trip);
+  saveTrips();
+  closeModal('create-trip');
+  clearTripForm();
+  showToast('✈️', `"${name}" created! Let's plan!`);
+  showTripDetail(trip.id);
+  updateHomeStats();
+}
+
+function clearTripForm() {
+  ['trip-name','trip-dest','trip-start','trip-end','trip-budget','trip-travelers','trip-notes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function deleteTrip(id) {
+  if (!confirm('Delete this trip?')) return;
+  trips = trips.filter(t => t.id !== id);
+  saveTrips();
+  renderDashboard();
+  showToast('🗑️', 'Trip deleted');
+  updateHomeStats();
+}
+
+function showTripDetail(id) {
+  currentTripId = id;
+  const trip = trips.find(t => t.id === id);
+  if (!trip) return;
+  
+  document.getElementById('trip-hero-title').textContent = trip.name;
+  document.getElementById('trip-hero-bg').style.background = getDestColor(trip.dest);
+  document.getElementById('trip-hero-meta').innerHTML = `
+    <span>📍 ${trip.dest}</span>
+    <span>📅 ${new Date(trip.start).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${new Date(trip.end).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>
+    <span>🌙 ${trip.days} days</span>
+    <span>👥 ${trip.travelers} traveler${trip.travelers > 1 ? 's' : ''}</span>
+    <span>💰 ₹${trip.budget.toLocaleString()}</span>
+  `;
+  
+  renderWeather(trip);
+  renderBudgetOverview(trip);
+  renderTripInfoDetail(trip);
+  
+  // Reset tabs
+  document.querySelectorAll('.trip-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('.trip-tab').classList.add('active');
+  document.getElementById('tab-overview').classList.add('active');
+  
+  showPage('trip');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  updateDashStats();
+  renderTripCards();
+}
+
+function updateDashStats() {
+  const total = trips.length;
+  const upcoming = trips.filter(t => t.status === 'upcoming').length;
+  const totalDays = trips.reduce((s,t) => s + t.days, 0);
+  const totalBudget = trips.reduce((s,t) => s + t.budget, 0);
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="dash-stat"><div class="dash-stat-num">${total}</div><div class="dash-stat-label">Total Trips</div></div>
+    <div class="dash-stat"><div class="dash-stat-num">${upcoming}</div><div class="dash-stat-label">Upcoming</div></div>
+    <div class="dash-stat"><div class="dash-stat-num">${totalDays}</div><div class="dash-stat-label">Days Planned</div></div>
+    <div class="dash-stat"><div class="dash-stat-num">₹${(totalBudget/1000).toFixed(0)}K</div><div class="dash-stat-label">Total Budget</div></div>
+  `;
+}
+
+let tripFilter = 'all';
+function setFilter(f, el) {
+  tripFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderTripCards();
+}
+
+function filterTrips() { renderTripCards(); }
+
+function renderTripCards() {
+  const search = document.getElementById('trip-search').value.toLowerCase();
+  let filtered = trips.filter(t => {
+    const matchSearch = !search || t.name.toLowerCase().includes(search) || t.dest.toLowerCase().includes(search);
+    const matchFilter = tripFilter === 'all' || t.status === tripFilter;
+    return matchSearch && matchFilter;
+  });
+  
+  const grid = document.getElementById('trips-grid');
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-state-icon">✈️</div>
+      <h3>${trips.length === 0 ? 'No trips yet!' : 'No trips found'}</h3>
+      <p>${trips.length === 0 ? 'Start planning your first adventure. The world awaits!' : 'Try adjusting your search or filters'}</p>
+      ${trips.length === 0 ? '<button class="btn-primary" onclick="openModal(\'create-trip\')">+ Plan My First Trip</button>' : ''}
+    </div>`;
+    return;
+  }
+  
+  grid.innerHTML = filtered.map(trip => {
+    const pct = trip.budget > 0 ? Math.min((trip.spent / trip.budget) * 100, 100) : 0;
+    const isOver = trip.spent > trip.budget;
+    const statusLabels = {planning:'Planning',upcoming:'Upcoming',past:'Past'};
+    return `
+    <div class="trip-card" onclick="showTripDetail('${trip.id}')">
+      <div class="trip-card-cover" style="background:${getDestColor(trip.dest)}">
+        <div class="trip-card-cover-content">
+          <span class="trip-status status-${trip.status}">${statusLabels[trip.status]}</span>
+          <h3>${trip.name}</h3>
+          <div style="font-size:0.8rem;opacity:0.8;margin-top:0.25rem">📍 ${trip.dest}</div>
+        </div>
+      </div>
+      <div class="trip-card-body">
+        <div class="trip-meta">
+          <div class="trip-meta-item">📅 ${new Date(trip.start).toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${new Date(trip.end).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+          <div class="trip-meta-item">🌙 ${trip.days} days</div>
+          <div class="trip-meta-item">👥 ${trip.travelers}</div>
+        </div>
+        <div class="budget-bar">
+          <div class="budget-bar-label">
+            <span>₹${trip.spent.toLocaleString()} spent</span>
+            <span>₹${trip.budget.toLocaleString()}</span>
+          </div>
+          <div class="budget-bar-track"><div class="budget-bar-fill ${isOver?'over':''}" style="width:${pct}%"></div></div>
+        </div>
+        <div class="trip-card-actions" onclick="event.stopPropagation()">
+          <button class="btn-sm" onclick="showTripDetail('${trip.id}')">✏️ Plan</button>
+          <button class="btn-sm" onclick="showPage('map')">🗺 Map</button>
+          <button class="btn-sm danger" onclick="deleteTrip('${trip.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// WEATHER (simulated per destination)
+// ============================================================
+const WEATHER_DATA = {
+  'Tokyo': [{icon:'☀️',desc:'Sunny',h:24,l:16},{icon:'⛅',desc:'Partly cloudy',h:22,l:15},{icon:'🌧️',desc:'Rain showers',h:19,l:14},{icon:'☀️',desc:'Clear',h:25,l:17},{icon:'⛅',desc:'Cloudy',h:21,l:15},{icon:'🌤️',desc:'Mostly sunny',h:23,l:16},{icon:'☀️',desc:'Sunny',h:26,l:18}],
+  'Paris': [{icon:'🌧️',desc:'Light rain',h:18,l:12},{icon:'⛅',desc:'Overcast',h:17,l:11},{icon:'🌤️',desc:'Partly sunny',h:20,l:13},{icon:'☀️',desc:'Sunny',h:22,l:14},{icon:'🌧️',desc:'Showers',h:16,l:10},{icon:'⛅',desc:'Cloudy',h:18,l:12},{icon:'☀️',desc:'Clear',h:21,l:14}],
+  'Bali': [{icon:'☀️',desc:'Hot & sunny',h:32,l:24},{icon:'⛈️',desc:'Thunderstorm',h:28,l:23},{icon:'☀️',desc:'Sunny',h:33,l:25},{icon:'🌤️',desc:'Partly cloudy',h:31,l:24},{icon:'☀️',desc:'Clear',h:34,l:25},{icon:'🌧️',desc:'Rain',h:29,l:23},{icon:'☀️',desc:'Sunny',h:32,l:24}],
+  'New York': [{icon:'❄️',desc:'Cold & clear',h:5,l:-2},{icon:'⛅',desc:'Cloudy',h:8,l:1},{icon:'☀️',desc:'Sunny',h:10,l:2},{icon:'🌧️',desc:'Rain',h:7,l:0},{icon:'⛅',desc:'Overcast',h:9,l:3},{icon:'☀️',desc:'Clear',h:12,l:4},{icon:'🌤️',desc:'Partly cloudy',h:11,l:3}],
+  'Dubai': [{icon:'☀️',desc:'Hot & sunny',h:38,l:28},{icon:'☀️',desc:'Very hot',h:40,l:30},{icon:'🌤️',desc:'Hazy',h:37,l:27},{icon:'☀️',desc:'Clear',h:39,l:29},{icon:'☀️',desc:'Sunny',h:41,l:31},{icon:'☀️',desc:'Hot',h:38,l:28},{icon:'☀️',desc:'Clear',h:40,l:30}],
+};
+
+function getWeatherForDest(dest) {
+  for (const [key, val] of Object.entries(WEATHER_DATA)) {
+    if (dest.includes(key)) return val;
+  }
+  // Generic
+  return [{icon:'🌤️',desc:'Partly cloudy',h:25,l:18},{icon:'☀️',desc:'Sunny',h:27,l:19},{icon:'⛅',desc:'Cloudy',h:23,l:17},{icon:'🌧️',desc:'Rain',h:21,l:16},{icon:'☀️',desc:'Clear',h:26,l:18},{icon:'🌤️',desc:'Mostly sunny',h:24,l:17},{icon:'☀️',desc:'Sunny',h:28,l:20}];
+}
+
+function renderWeather(trip) {
+  const data = getWeatherForDest(trip.dest);
+  const days = Math.min(trip.days, 7);
+  document.getElementById('weather-forecast').innerHTML = Array.from({length: days}, (_, i) => {
+    const d = data[i % data.length];
+    const date = new Date(new Date(trip.start).getTime() + i*86400000);
+    const dayName = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : date.toLocaleDateString('en-US',{weekday:'short'});
+    return `<div class="weather-day">
+      <div class="weather-day-info">
+        <div class="weather-icon">${d.icon}</div>
+        <div><div class="weather-day-name">${dayName}</div><div class="weather-desc">${d.desc}</div></div>
+      </div>
+      <div class="weather-temps">
+        <div class="weather-high">${d.h}°C</div>
+        <div class="weather-low">${d.l}°C</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// BUDGET
+// ============================================================
+const CAT_ICONS = {accommodation:'🏨',food:'🍜',transport:'🚌',activities:'🎭',shopping:'🛍️',other:'📦'};
+const CAT_COLORS = {accommodation:'#6c63ff',food:'#ff6b9d',transport:'#00d4aa',activities:'#ffd166',shopping:'#f72585',other:'#7209b7'};
+
+function renderBudgetOverview(trip) {
+  const remaining = trip.budget - trip.spent;
+  document.getElementById('budget-summary').innerHTML = `
+    <div class="budget-item"><div class="budget-amount" style="color:var(--accent)">₹${trip.budget.toLocaleString()}</div><div class="budget-label">Total Budget</div></div>
+    <div class="budget-item"><div class="budget-amount" style="color:var(--accent3)">₹${trip.spent.toLocaleString()}</div><div class="budget-label">Spent</div></div>
+  `;
+  const cats = {};
+  (trip.expenses || []).forEach(e => { cats[e.category] = (cats[e.category]||0) + e.amount; });
+  document.getElementById('budget-cats').innerHTML = Object.keys(CAT_ICONS).map(cat => {
+    const amt = cats[cat] || 0;
+    const pct = trip.spent > 0 ? (amt/trip.spent*100) : 0;
+    return `<div class="cat-item">
+      <div class="cat-icon" style="background:${CAT_COLORS[cat]}22">${CAT_ICONS[cat]}</div>
+      <div class="cat-info">
+        <div style="display:flex;justify-content:space-between"><span class="cat-name">${cat.charAt(0).toUpperCase()+cat.slice(1)}</span><span class="cat-total">₹${amt.toLocaleString()}</span></div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${CAT_COLORS[cat]}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderBudgetTab() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  renderBudgetOverview(trip);
+  // Clone to budget-tab elements
+  const remaining = trip.budget - trip.spent;
+  document.getElementById('budget-summary2').innerHTML = `
+    <div class="budget-item"><div class="budget-amount" style="color:var(--accent)">₹${trip.budget.toLocaleString()}</div><div class="budget-label">Total Budget</div></div>
+    <div class="budget-item"><div class="budget-amount" style="color:${remaining >= 0 ? 'var(--accent3)' : '#e53935'}">₹${Math.abs(remaining).toLocaleString()}</div><div class="budget-label">${remaining >= 0 ? 'Remaining' : 'Over Budget'}</div></div>
+  `;
+  const cats = {};
+  (trip.expenses || []).forEach(e => { cats[e.category] = (cats[e.category]||0) + e.amount; });
+  document.getElementById('budget-cats2').innerHTML = Object.keys(CAT_ICONS).map(cat => {
+    const amt = cats[cat] || 0;
+    const pct = trip.spent > 0 ? (amt/trip.spent*100) : 0;
+    return `<div class="cat-item">
+      <div class="cat-icon" style="background:${CAT_COLORS[cat]}22">${CAT_ICONS[cat]}</div>
+      <div class="cat-info">
+        <div style="display:flex;justify-content:space-between"><span class="cat-name">${cat.charAt(0).toUpperCase()+cat.slice(1)}</span><span class="cat-total">₹${amt.toLocaleString()}</span></div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%;background:${CAT_COLORS[cat]}"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+  
+  document.getElementById('expense-log').innerHTML = (trip.expenses || []).length === 0
+    ? '<div style="color:var(--text3);text-align:center;padding:1rem;font-size:0.875rem">No expenses logged yet</div>'
+    : [...(trip.expenses || [])].reverse().map(e => `
+    <div class="expense-item">
+      <span>${CAT_ICONS[e.category]} <span class="expense-name">${e.name}</span></span>
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <span class="expense-amount">₹${e.amount.toLocaleString()}</span>
+        <button class="expense-del" onclick="deleteExpense('${e.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function addExpense() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  const name = document.getElementById('exp-name').value.trim();
+  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const category = document.getElementById('exp-cat').value;
+  if (!name || !amount) { showToast('⚠️','Enter name and amount'); return; }
+  const exp = {id: Date.now().toString(), name, amount, category, date: new Date().toISOString()};
+  trip.expenses = trip.expenses || [];
+  trip.expenses.push(exp);
+  trip.spent = trip.expenses.reduce((s,e) => s + e.amount, 0);
+  saveTrips();
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-amount').value = '';
+  renderBudgetTab();
+  renderBudgetOverview(trip);
+  showToast('💰', `₹${amount.toLocaleString()} logged`);
+}
+
+function deleteExpense(id) {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  trip.expenses = trip.expenses.filter(e => e.id !== id);
+  trip.spent = trip.expenses.reduce((s,e) => s + e.amount, 0);
+  saveTrips();
+  renderBudgetTab();
+  renderBudgetOverview(trip);
+}
+
+// ============================================================
+// ITINERARY
+// ============================================================
+function renderItinerary() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  document.getElementById('itinerary-container').innerHTML = trip.itinerary.map((day, di) => `
+    <div class="day-block">
+      <div class="day-header" onclick="toggleDay(${di})">
+        <div class="day-label">
+          <div class="day-badge">D${day.day}</div>
+          <div class="day-info">
+            <h4>Day ${day.day} — ${day.date}</h4>
+            <p>${day.activities.length} activit${day.activities.length !== 1 ? 'ies' : 'y'} · ₹${day.activities.reduce((s,a)=>s+(a.cost||0),0).toLocaleString()}</p>
+          </div>
+        </div>
+        <div class="day-toggle ${day.open ? 'open' : ''}" id="toggle-${di}">▾</div>
+      </div>
+      <div class="day-activities ${day.open ? 'open' : ''}" id="day-acts-${di}">
+        <div class="activity-list" id="acts-${di}">
+          ${day.activities.map((act, ai) => `
+          <div class="activity-item" draggable="true">
+            <div class="activity-icon" style="background:${act.color||'var(--bg4)'}33">${act.icon}</div>
+            <div class="activity-details">
+              <h4>${act.name}</h4>
+              <div class="activity-meta">
+                ${act.time ? `<span>⏰ ${act.time}</span>` : ''}
+                ${act.duration ? `<span>⌛ ${act.duration}</span>` : ''}
+                ${act.location ? `<span>📍 ${act.location}</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              <div class="activity-cost">₹${(act.cost||0).toLocaleString()}</div>
+              <button onclick="deleteActivity(${di},${ai})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:0.9rem;padding:4px">✕</button>
+            </div>
+          </div>`).join('')}
+        </div>
+        <button class="add-activity-btn" onclick="openAddActivity(${di})">+ Add Activity</button>
+      </div>
+    </div>`).join('');
+}
+
+function toggleDay(di) {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  trip.itinerary[di].open = !trip.itinerary[di].open;
+  saveTrips();
+  renderItinerary();
+}
+
+function openAddActivity(dayIndex) {
+  currentActivityDay = dayIndex;
+  document.getElementById('act-name').value = '';
+  document.getElementById('act-time').value = '';
+  document.getElementById('act-duration').value = '';
+  document.getElementById('act-location').value = '';
+  document.getElementById('act-cost').value = '';
+  openModal('add-activity');
+}
+
+function saveActivity() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip || currentActivityDay === null) return;
+  const name = document.getElementById('act-name').value.trim();
+  if (!name) { showToast('⚠️','Activity name required'); return; }
+  const icon = document.getElementById('act-category').value;
+  const activity = {
+    id: Date.now().toString(),
+    name,
+    icon,
+    time: document.getElementById('act-time').value,
+    duration: document.getElementById('act-duration').value,
+    location: document.getElementById('act-location').value,
+    cost: parseFloat(document.getElementById('act-cost').value) || 0,
+    color: '#6c63ff'
+  };
+  trip.itinerary[currentActivityDay].activities.push(activity);
+  saveTrips();
+  closeModal('add-activity');
+  renderItinerary();
+  showToast('✅', `"${name}" added to Day ${currentActivityDay+1}`);
+}
+
+function deleteActivity(dayIndex, actIndex) {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  trip.itinerary[dayIndex].activities.splice(actIndex, 1);
+  saveTrips();
+  renderItinerary();
+}
+
+// ============================================================
+// AI ITINERARY GENERATOR
+// ============================================================
+async function generateItinerary() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  
+  const btn = document.getElementById('gen-btn');
+  const status = document.getElementById('ai-status');
+  const statusText = document.getElementById('ai-status-text');
+  
+  btn.disabled = true;
+  btn.textContent = '⏳ Generating...';
+  status.style.display = 'flex';
+  
+  const messages = ['Analyzing your destination...','Curating top attractions...','Building day-by-day plan...','Adding local gems...','Finishing touches...'];
+  let mi = 0;
+  const msgInterval = setInterval(() => { statusText.textContent = messages[++mi % messages.length]; }, 1800);
+  
+  try {
+    const prompt = `You are a travel expert. Create a detailed ${trip.days}-day itinerary for a ${trip.style} trip to ${trip.dest} for ${trip.travelers} traveler(s) with a budget of ₹${trip.budget.toLocaleString()}.
+
+For each day, provide exactly 3-4 activities. Return ONLY a JSON array (no markdown, no explanation) in this exact format:
+[
+  {"day":1,"activities":[{"name":"Activity Name","icon":"🏛️","time":"09:00","duration":"2 hours","location":"Specific location","cost":500},...]},
+  ...
+]
+
+Icons must be relevant emoji. Costs in INR. Include mix of sightseeing, food, transport, and experiences.`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{role:'user',content:prompt}]
+      })
+    });
+    
+    clearInterval(msgInterval);
+    
+    if (!response.ok) throw new Error('API error');
+    const data = await response.json();
+    const text = data.content.map(c => c.text||'').join('');
+    
+    let parsed;
+    try {
+      const clean = text.replace(/```json|```/g,'').trim();
+      parsed = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Parse error');
+    }
+    
+    parsed.forEach(dayData => {
+      const dayIdx = dayData.day - 1;
+      if (dayIdx >= 0 && dayIdx < trip.itinerary.length) {
+        trip.itinerary[dayIdx].activities = dayData.activities.map(a => ({...a, id: Date.now()+Math.random(), color:'#6c63ff'}));
+        trip.itinerary[dayIdx].open = true;
+      }
+    });
+    
+    saveTrips();
+    showToast('🤖', 'AI itinerary generated! Check the Itinerary tab.');
+    // Switch to itinerary tab
+    document.querySelectorAll('.trip-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.trip-tab')[1].classList.add('active');
+    document.getElementById('tab-itinerary').classList.add('active');
+    renderItinerary();
+    
+  } catch(err) {
+    clearInterval(msgInterval);
+    // Fallback: generate demo itinerary
+    generateDemoItinerary(trip);
+    showToast('✨', 'Demo itinerary created! Connect API for AI generation.');
+  }
+  
+  btn.disabled = false;
+  btn.textContent = '✨ Regenerate Itinerary';
+  status.style.display = 'none';
+}
+
+function generateDemoItinerary(trip) {
+  const DEMO_ACTS = {
+    morning: [
+      {name:'Hotel Breakfast & Check-in',icon:'🏨',time:'08:00',duration:'1 hour',cost:0},
+      {name:'Local Morning Market',icon:'🛍️',time:'09:00',duration:'1.5 hours',cost:200},
+      {name:'Famous Landmark Visit',icon:'🏛️',time:'10:00',duration:'2 hours',cost:500},
+    ],
+    afternoon: [
+      {name:'Traditional Lunch',icon:'🍜',time:'13:00',duration:'1 hour',cost:400},
+      {name:'City Walking Tour',icon:'🚶',time:'14:30',duration:'2 hours',cost:800},
+      {name:'Museum Exploration',icon:'🎨',time:'15:00',duration:'2 hours',cost:600},
+    ],
+    evening: [
+      {name:'Sunset Viewpoint',icon:'🌅',time:'17:30',duration:'1 hour',cost:0},
+      {name:'Local Street Food',icon:'🌮',time:'19:00',duration:'1 hour',cost:300},
+      {name:'Night Market',icon:'🌙',time:'20:30',duration:'1.5 hours',cost:500},
+    ]
+  };
+  
+  trip.itinerary.forEach((day, i) => {
+    day.activities = [
+      {...DEMO_ACTS.morning[i % 3], id: Date.now()+Math.random(), color:'#6c63ff'},
+      {...DEMO_ACTS.afternoon[i % 3], id: Date.now()+Math.random(), color:'#ff6b9d'},
+      {...DEMO_ACTS.evening[i % 3], id: Date.now()+Math.random(), color:'#00d4aa'},
+    ];
+    day.open = i === 0;
+  });
+  
+  saveTrips();
+  document.querySelectorAll('.trip-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.trip-tab')[1].classList.add('active');
+  document.getElementById('tab-itinerary').classList.add('active');
+  renderItinerary();
+}
+
+// ============================================================
+// RECOMMENDATIONS
+// ============================================================
+const RECOMMENDATIONS = {
+  'Tokyo': [
+    {name:'Senso-ji Temple',icon:'⛩️',type:'Attraction',rating:4.8,desc:'Ancient Buddhist temple in Asakusa, Tokyo\'s oldest and most significant'},
+    {name:'Shibuya Crossing',icon:'🚦',type:'Landmark',rating:4.9,desc:'World\'s busiest pedestrian crossing, iconic Tokyo experience'},
+    {name:'Ramen Ichiran',icon:'🍜',type:'Food',rating:4.7,desc:'Legendary solo ramen dining experience, intense rich broth'},
+    {name:'Akihabara',icon:'🎮',type:'Shopping',rating:4.6,desc:'Electric Town, paradise for anime, manga, and tech lovers'},
+    {name:'TeamLab Planets',icon:'🌊',type:'Experience',rating:4.9,desc:'Immersive digital art museum, breathtaking interactive installations'},
+    {name:'Harajuku Takeshita St',icon:'🛍️',type:'Shopping',rating:4.5,desc:'Eccentric fashion street, quirky shops and rainbow cotton candy'},
+  ],
+  'Paris': [
+    {name:'Eiffel Tower',icon:'🗼',type:'Landmark',rating:4.9,desc:'Iconic iron lattice tower, symbol of France and romantic Paris'},
+    {name:'Louvre Museum',icon:'🏛️',type:'Attraction',rating:4.8,desc:'World\'s largest art museum, home to the Mona Lisa'},
+    {name:'Le Marais District',icon:'🏘️',type:'Neighborhood',rating:4.7,desc:'Historic medieval neighborhood with boutiques and falafel'},
+    {name:'Café de Flore',icon:'☕',type:'Food',rating:4.6,desc:'Historic literary café where Sartre and de Beauvoir worked'},
+    {name:'Palace of Versailles',icon:'👑',type:'Attraction',rating:4.9,desc:'Opulent royal château with stunning Hall of Mirrors'},
+    {name:'Montmartre',icon:'🎨',type:'Neighborhood',rating:4.8,desc:'Bohemian hilltop village with Sacré-Cœur and artist studios'},
+  ],
+  'Bali': [
+    {name:'Ubud Rice Terraces',icon:'🌾',type:'Nature',rating:4.8,desc:'UNESCO-listed ancient irrigation terraces, lush green landscapes'},
+    {name:'Tanah Lot Temple',icon:'🌅',type:'Attraction',rating:4.7,desc:'Iconic sea temple perched on offshore rock, stunning sunset views'},
+    {name:'Seminyak Beach',icon:'🏖️',type:'Beach',rating:4.6,desc:'Upscale beach with world-class surf, beach clubs and restaurants'},
+    {name:'Sacred Monkey Forest',icon:'🐒',type:'Nature',rating:4.5,desc:'Natural sanctuary home to 700 long-tailed monkeys in Ubud'},
+    {name:'Nasi Goreng at Warung',icon:'🍳',type:'Food',rating:4.9,desc:'Authentic Balinese fried rice, the quintessential local comfort food'},
+    {name:'Mount Batur Sunrise',icon:'🌋',type:'Adventure',rating:4.8,desc:'Pre-dawn trek to active volcano for breathtaking sunrise views'},
+  ],
+};
+
+function getRecommendations(dest) {
+  for (const [key, val] of Object.entries(RECOMMENDATIONS)) {
+    if (dest.includes(key)) return val;
+  }
+  return [
+    {name:'City Center Walk',icon:'🚶',type:'Experience',rating:4.5,desc:'Explore the heart of the city on foot, discover hidden gems'},
+    {name:'Local Food Market',icon:'🥘',type:'Food',rating:4.6,desc:'Sample authentic local cuisine at the bustling food market'},
+    {name:'Main Museum',icon:'🏛️',type:'Attraction',rating:4.4,desc:'Discover the history and culture of your destination'},
+    {name:'Scenic Viewpoint',icon:'🌄',type:'Nature',rating:4.7,desc:'Panoramic views of the cityscape and surrounding landscape'},
+    {name:'Traditional Restaurant',icon:'🍽️',type:'Food',rating:4.5,desc:'Authentic local dining experience with traditional recipes'},
+    {name:'Local Market',icon:'🛍️',type:'Shopping',rating:4.3,desc:'Browse local crafts, souvenirs, and unique finds'},
+  ];
+}
+
+function renderRecommendations() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  const recs = getRecommendations(trip.dest);
+  document.getElementById('recommendations-container').innerHTML = `
+    <div style="margin-bottom:1.5rem">
+      <h3 style="font-size:1.25rem;margin-bottom:0.5rem">✨ Top Picks for ${trip.dest.split(',')[0]}</h3>
+      <p style="color:var(--text2);font-size:0.9rem">Curated recommendations for your ${trip.style} trip</p>
+    </div>
+    <div class="rec-grid">
+      ${recs.map((r,i) => `
+      <div class="rec-card">
+        <div class="rec-header">
+          <div class="rec-icon">${r.icon}</div>
+          <div>
+            <h4>${r.name}</h4>
+            <div style="font-size:0.75rem;color:var(--text3);margin-top:2px">${r.type}</div>
+          </div>
+        </div>
+        <p>${r.desc}</p>
+        <div class="rec-rating">★★★★${r.rating >= 4.8 ? '★' : '☆'} ${r.rating}
+          <button onclick="addRecommendationToItinerary('${r.name}','${r.icon}')" style="margin-left:auto;padding:0.3rem 0.75rem;background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.3);color:var(--accent);border-radius:6px;cursor:pointer;font-size:0.75rem;font-family:'DM Sans',sans-serif;transition:all 0.2s" onmouseover="this.style.background='var(--accent)';this.style.color='white'" onmouseout="this.style.background='rgba(108,99,255,0.15)';this.style.color='var(--accent)'">+ Add to Trip</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function addRecommendationToItinerary(name, icon) {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  // Add to first day with fewer than 5 activities
+  const day = trip.itinerary.find(d => d.activities.length < 5) || trip.itinerary[0];
+  day.activities.push({id:Date.now().toString(),name,icon,time:'',duration:'',location:'',cost:0,color:'#6c63ff'});
+  saveTrips();
+  showToast('✅', `"${name}" added to Day ${day.day}`);
+}
+
+// ============================================================
+// TRIP INFO
+// ============================================================
+function renderTripInfoDetail(trip) {
+  document.getElementById('trip-info-detail').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:0.75rem">
+      ${[
+        ['📍','Destination',trip.dest],
+        ['📅','Dates',`${new Date(trip.start).toLocaleDateString('en-US',{month:'long',day:'numeric'})} – ${new Date(trip.end).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}`],
+        ['🌙','Duration',`${trip.days} days`],
+        ['👥','Travelers',`${trip.travelers} person${trip.travelers > 1 ? 's' : ''}`],
+        ['🎨','Trip Style',trip.style.charAt(0).toUpperCase()+trip.style.slice(1)],
+        ['💰','Budget',`₹${trip.budget.toLocaleString()}`],
+      ].map(([icon,label,val]) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border2)">
+          <span style="color:var(--text2);font-size:0.875rem">${icon} ${label}</span>
+          <span style="font-weight:500;font-size:0.875rem">${val}</span>
+        </div>`).join('')}
+      ${trip.notes ? `<div style="margin-top:0.5rem;padding:0.75rem;background:var(--bg3);border-radius:8px;font-size:0.85rem;color:var(--text2)">${trip.notes}</div>` : ''}
+    </div>`;
+}
+
+// ============================================================
+// PDF EXPORT
+// ============================================================
+function exportPDF() {
+  const trip = trips.find(t => t.id === currentTripId);
+  if (!trip) return;
+  
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let y = 20;
+    
+    // Header
+    doc.setFillColor(108, 99, 255);
+    doc.rect(0, 0, 210, 40, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.setFont('helvetica', 'bold');
+    doc.text(trip.name, 20, 20);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`${trip.dest}  •  ${trip.days} days  •  ${trip.travelers} traveler(s)`, 20, 32);
+    
+    y = 55;
+    doc.setTextColor(30, 30, 50);
+    doc.setFontSize(10);
+    doc.text(`Dates: ${new Date(trip.start).toLocaleDateString()} – ${new Date(trip.end).toLocaleDateString()}`, 20, y);
+    doc.text(`Budget: Rs ${trip.budget.toLocaleString()}`, 120, y);
+    
+    y += 15;
+    doc.setFontSize(16);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(108, 99, 255);
+    doc.text('Day-by-Day Itinerary', 20, y);
+    
+    trip.itinerary.forEach(day => {
+      y += 12;
+      if (y > 260) { doc.addPage(); y = 20; }
+      doc.setFontSize(12);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(30, 30, 50);
+      doc.text(`Day ${day.day} — ${day.date}`, 20, y);
+      
+      if (day.activities.length === 0) {
+        y += 7;
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(9);
+        doc.setTextColor(120, 120, 140);
+        doc.text('No activities planned yet', 28, y);
+      }
+      
+      day.activities.forEach(act => {
+        y += 7;
+        if (y > 265) { doc.addPage(); y = 20; }
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(60, 60, 80);
+        const line = `  • ${act.name}${act.time ? ' at ' + act.time : ''}${act.location ? ' — ' + act.location : ''}${act.cost ? ' (Rs ' + act.cost + ')' : ''}`;
+        doc.text(line, 20, y, {maxWidth: 170});
+      });
+    });
+    
+    y += 20;
+    if (y > 250) { doc.addPage(); y = 20; }
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(108, 99, 255);
+    doc.text('Budget Summary', 20, y);
+    y += 8;
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(60, 60, 80);
+    doc.text(`Total Budget: Rs ${trip.budget.toLocaleString()}`, 20, y);
+    y += 6;
+    doc.text(`Spent: Rs ${trip.spent.toLocaleString()}`, 20, y);
+    y += 6;
+    doc.text(`Remaining: Rs ${(trip.budget - trip.spent).toLocaleString()}`, 20, y);
+    
+    // Footer
+    doc.setFontSize(8);
+    doc.setTextColor(150, 150, 170);
+    doc.text('Generated by WanderPlan — Your AI Travel Companion', 20, 285);
+    
+    doc.save(`${trip.name.replace(/\s+/g,'-')}-itinerary.pdf`);
+    showToast('📄', 'PDF downloaded successfully!');
+  } catch(e) {
+    showToast('❌', 'PDF export failed. Try again.');
+  }
+}
+
+// ============================================================
+// MAP
+// ============================================================
+const MAP_PLACES = {
+  'attractions': [
+    {name:'Main Cathedral',icon:'⛪',type:'Attraction',rating:4.7,x:45,y:35},
+    {name:'Royal Palace',icon:'🏰',type:'Landmark',rating:4.8,x:60,y:25},
+    {name:'City Museum',icon:'🏛️',type:'Museum',rating:4.6,x:30,y:50},
+    {name:'Ancient Ruins',icon:'🏚️',type:'Heritage',rating:4.5,x:70,y:60},
+    {name:'Botanical Garden',icon:'🌿',type:'Nature',rating:4.4,x:25,y:70},
+  ],
+  'food': [
+    {name:'Grand Market',icon:'🥘',type:'Food Market',rating:4.8,x:50,y:45},
+    {name:'Famous Restaurant',icon:'🍽️',type:'Fine Dining',rating:4.9,x:40,y:30},
+    {name:'Street Food Row',icon:'🌮',type:'Street Food',rating:4.7,x:65,y:55},
+    {name:'Local Café',icon:'☕',type:'Café',rating:4.5,x:35,y:65},
+  ],
+  'hotels': [
+    {name:'Luxury Palace Hotel',icon:'🏨',type:'5-Star Hotel',rating:4.9,x:55,y:30},
+    {name:'Boutique Guesthouse',icon:'🛏️',type:'Boutique',rating:4.6,x:45,y:55},
+    {name:'Riverside Resort',icon:'🏖️',type:'Resort',rating:4.7,x:70,y:40},
+  ],
+  'nature': [
+    {name:'Central Park',icon:'🌳',type:'Park',rating:4.6,x:40,y:45},
+    {name:'Waterfall Trail',icon:'💧',type:'Nature',rating:4.8,x:20,y:60},
+    {name:'Mountain Peak',icon:'⛰️',type:'Hiking',rating:4.7,x:75,y:30},
+  ],
+  'shopping': [
+    {name:'Night Bazaar',icon:'🏮',type:'Market',rating:4.6,x:55,y:60},
+    {name:'Luxury Mall',icon:'🛍️',type:'Mall',rating:4.4,x:45,y:25},
+    {name:'Artisan Quarter',icon:'🎨',type:'Craft Market',rating:4.7,x:30,y:40},
+  ],
+};
+
+function initMap() {
+  const sel = document.getElementById('map-trip-select');
+  sel.innerHTML = '<option value="">— Select a Trip —</option>' + 
+    trips.map(t => `<option value="${t.id}">${t.name} (${t.dest.split(',')[0]})</option>`).join('');
+  loadMapPlaces();
+}
+
+function loadMapPlaces() {
+  const cat = document.getElementById('map-category').value;
+  const tripId = document.getElementById('map-trip-select').value;
+  
+  // Show/hide placeholder
+  const placeholder = document.getElementById('map-placeholder');
+  const grid = document.getElementById('map-grid');
+  if (tripId) { placeholder.style.display = 'none'; grid.style.display = 'block'; }
+  else { placeholder.style.display = 'flex'; grid.style.display = 'none'; renderMapPins([]); renderPlaceList([]); return; }
+  
+  const places = cat === 'all' 
+    ? Object.values(MAP_PLACES).flat()
+    : (MAP_PLACES[cat] || []);
+  
+  renderPlaceList(places);
+  renderMapPins(places);
+}
+
+function renderPlaceList(places) {
+  document.getElementById('place-list').innerHTML = places.length === 0
+    ? '<div style="text-align:center;padding:2rem;color:var(--text3);font-size:0.875rem">Select a category</div>'
+    : places.map((p,i) => `
+    <div class="place-item" id="place-${i}" onclick="focusPin(${i})">
+      <div class="place-item-header">
+        <div class="place-icon" style="background:var(--accent)22;font-size:1.1rem">${p.icon}</div>
+        <div><h4>${p.name}</h4><p>${p.type}</p></div>
+      </div>
+      <div class="place-rating"><span>★</span> ${p.rating}</div>
+      <button class="add-to-trip-btn" onclick="event.stopPropagation();addPlaceToTrip('${p.name}','${p.icon}')">+ Add to Itinerary</button>
+    </div>`).join('');
+}
+
+let mapZoomLevel = 1;
+function renderMapPins(places) {
+  const tripId = document.getElementById('map-trip-select').value;
+  if (!tripId) { document.getElementById('map-pins').innerHTML = ''; return; }
+  
+  document.getElementById('map-pins').innerHTML = places.map((p,i) => `
+    <div class="map-pin" id="pin-${i}" style="left:${p.x}%;top:${p.y}%;transform:translate(-50%,-100%)" onclick="focusPlace(${i})">
+      <div class="pin-dot" style="background:linear-gradient(135deg,var(--accent),var(--accent2))">${p.icon}</div>
+      <div class="pin-label">${p.name}</div>
+    </div>`).join('');
+  
+  // Also show destination pin
+  const trip = trips.find(t => t.id === tripId);
+  if (trip) {
+    document.getElementById('map-pins').innerHTML += `
+      <div class="map-pin" style="left:50%;top:50%;transform:translate(-50%,-100%)">
+        <div class="pin-dot" style="background:linear-gradient(135deg,#ff6b9d,#ffd166);font-size:1rem">📍</div>
+        <div class="pin-label" style="background:linear-gradient(135deg,rgba(255,107,157,0.9),rgba(255,209,102,0.9));font-weight:700">${trip.dest.split(',')[0]}</div>
+      </div>`;
+  }
+}
+
+function focusPin(i) {
+  document.querySelectorAll('.place-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('place-'+i);
+  if (el) { el.classList.add('active'); el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function focusPlace(i) { focusPin(i); }
+function mapZoom(dir) { mapZoomLevel = Math.max(0.5, Math.min(3, mapZoomLevel + dir*0.25)); document.getElementById('map-pins').style.transform = `scale(${mapZoomLevel})`; document.getElementById('map-pins').style.transformOrigin = 'center'; }
+function centerMap() { mapZoomLevel = 1; document.getElementById('map-pins').style.transform = ''; }
+
+function addPlaceToTrip(name, icon) {
+  const tripId = document.getElementById('map-trip-select').value;
+  if (!tripId) { showToast('⚠️','Select a trip first'); return; }
+  const trip = trips.find(t => t.id === tripId);
+  if (!trip) return;
+  const day = trip.itinerary.find(d => d.activities.length < 5) || trip.itinerary[0];
+  day.activities.push({id:Date.now().toString(),name,icon,time:'',duration:'',location:'',cost:0,color:'#6c63ff'});
+  saveTrips();
+  showToast('✅', `"${name}" added to ${trip.name}`);
+}
+
+// ============================================================
+// QUICK PLAN FROM HOMEPAGE
+// ============================================================
+function quickPlan(dest) {
+  document.getElementById('trip-dest').value = dest;
+  document.getElementById('trip-name').value = 'Trip to ' + dest.split(',')[0];
+  const today = new Date().toISOString().split('T')[0];
+  const next = new Date(Date.now() + 5*86400000).toISOString().split('T')[0];
+  setTimeout(() => {
+    document.getElementById('trip-start').value = today;
+    document.getElementById('trip-end').value = next;
+  }, 100);
+  openModal('create-trip');
+}
+
+// ============================================================
+// HOME STATS
+// ============================================================
+function updateHomeStats() {
+  document.getElementById('stat-trips').textContent = trips.length;
+  document.getElementById('stat-days').textContent = trips.reduce((s,t) => s+t.days, 0);
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function showToast(icon, text, type='success') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-text').textContent = text;
+  toast.style.borderColor = type === 'warn' ? 'var(--accent4)' : 'var(--accent)';
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateHomeStats();
+
+// Add sample trip if no trips exist
+if (trips.length === 0) {
+  const sampleTrip = {
+    id: 'sample1',
+    name: 'Tokyo Adventure',
+    dest: 'Tokyo, Japan',
+    start: new Date(Date.now() + 30*86400000).toISOString().split('T')[0],
+    end: new Date(Date.now() + 37*86400000).toISOString().split('T')[0],
+    budget: 120000,
+    travelers: 2,
+    style: 'cultural',
+    notes: 'Focus on temples, street food, and anime culture',
+    days: 7,
+    spent: 34500,
+    status: 'upcoming',
+    itinerary: Array.from({length:7},(_, i) => ({
+      day: i+1,
+      date: new Date(Date.now()+(30+i)*86400000).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),
+      activities: i === 0 ? [
+        {id:'a1',name:'Arrive at Narita Airport',icon:'✈️',time:'10:00',duration:'2 hours',location:'Narita International Airport',cost:0,color:'#6c63ff'},
+        {id:'a2',name:'Check into Hotel',icon:'🏨',time:'14:00',duration:'1 hour',location:'Shinjuku',cost:8000,color:'#ff6b9d'},
+        {id:'a3',name:'Shinjuku Night Walk',icon:'🌃',time:'19:00',duration:'2 hours',location:'Kabukicho',cost:2000,color:'#00d4aa'},
+      ] : [],
+      open: i === 0
+    })),
+    expenses: [
+      {id:'e1',name:'Hotel Night 1',amount:8000,category:'accommodation',date:new Date().toISOString()},
+      {id:'e2',name:'Sushi Dinner',amount:3500,category:'food',date:new Date().toISOString()},
+      {id:'e3',name:'Airport Transfer',amount:5000,category:'transport',date:new Date().toISOString()},
+      {id:'e4',name:'TeamLab Tickets',amount:4500,category:'activities',date:new Date().toISOString()},
+      {id:'e5',name:'Harajuku Shopping',amount:13500,category:'shopping',date:new Date().toISOString()},
+    ],
+    created: new Date().toISOString()
+  };
+  sampleTrip.spent = sampleTrip.expenses.reduce((s,e) => s+e.amount, 0);
+  trips.push(sampleTrip);
+  saveTrips();
+  updateHomeStats();
+}
+</script>
+</body>
+</html>
